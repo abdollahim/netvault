@@ -9,6 +9,10 @@ devices.yaml
 tasks.yaml
 *.local.yaml
 
+# device logins, wherever the file ends up
+credentials.yaml
+*.secret
+
 # runtime data, logs, archives
 /data/
 /logs/
