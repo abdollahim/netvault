@@ -1,6 +1,7 @@
 package transport
 
 import (
+	"errors"
 	"fmt"
 	"net"
 	"os"
@@ -8,6 +9,10 @@ import (
 
 	"golang.org/x/crypto/ssh"
 )
+
+// ErrHostKeyChanged is returned when a device presents a different host key
+// than the one pinned.
+var ErrHostKeyChanged = errors.New("host key changed")
 
 // PinnedHostKey trusts a device's host key by fingerprint. The first key seen
 // is written to pinFile. A later key that differs is refused, so a changed
@@ -24,7 +29,7 @@ func PinnedHostKey(pinFile string) ssh.HostKeyCallback {
 		}
 		want := strings.TrimSpace(string(stored))
 		if want != got {
-			return fmt.Errorf("host key for %s changed: pinned %s, got %s", hostname, want, got)
+			return fmt.Errorf("%w for %s: pinned %s, got %s", ErrHostKeyChanged, hostname, want, got)
 		}
 		return nil
 	}
