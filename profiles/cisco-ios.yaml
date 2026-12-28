@@ -37,3 +37,16 @@ timeouts:
   connect_seconds: 20
   prompt_seconds: 30
   command_seconds: 600
+
+# Text near the start of a command's output that marks a device-side error.
+error_patterns:
+  - "% Invalid input"
+  - "% Incomplete command"
+  - "% Ambiguous command"
+  - "% Unknown command"
+
+# Output that must look whole for the command to count as collected.
+completeness:
+  - command_prefix: show running-config
+    contains: Current configuration
+    last_line: end

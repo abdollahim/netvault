@@ -80,3 +80,25 @@ func TestMissingAlgorithmsRejected(t *testing.T) {
 		t.Fatalf("missing key exchange not reported: %v", err)
 	}
 }
+
+func TestCommittedProfileHasOutputRules(t *testing.T) {
+	p, err := LoadProfile(committedProfile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p.ErrorPatterns) == 0 || len(p.Completeness) == 0 {
+		t.Fatal("committed profile has no error patterns or completeness rules")
+	}
+}
+
+func TestCompletenessRuleNeedsPrefixAndCheck(t *testing.T) {
+	for name, extra := range map[string]string{
+		"no prefix": "completeness:\n  - contains: x\n",
+		"no check":  "completeness:\n  - command_prefix: show\n",
+	} {
+		_, err := LoadProfile(writeProfile(t, validProfile+extra))
+		if err == nil || !strings.Contains(err.Error(), "completeness rule") {
+			t.Errorf("%s: not reported: %v", name, err)
+		}
+	}
+}

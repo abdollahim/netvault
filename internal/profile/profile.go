@@ -1,5 +1,6 @@
-// Package driver loads brand profiles and runs commands through a shell
-// session according to them.
+// Package profile loads brand profiles. A profile describes how one brand's
+// command line behaves and contains no site data, so committed profiles can
+// be published.
 package profile
 
 import (
@@ -8,13 +9,22 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"strings"
 	"time"
 
 	"gopkg.in/yaml.v3"
 )
 
-// Profile describes how one brand's command line behaves. It contains no site
-// data, so committed profiles can be published.
+// CompletenessRule says what the output of matching commands must look like
+// to count as whole. Commands that contain a pipe are not checked, because
+// filtered output has no header.
+type CompletenessRule struct {
+	CommandPrefix string `yaml:"command_prefix"`
+	Contains      string `yaml:"contains"`
+	LastLine      string `yaml:"last_line"`
+}
+
+// Profile describes how one brand's command line behaves.
 type Profile struct {
 	Name        string `yaml:"name"`
 	Description string `yaml:"description"`
@@ -40,6 +50,8 @@ type Profile struct {
 		PromptSeconds  int `yaml:"prompt_seconds"`
 		CommandSeconds int `yaml:"command_seconds"`
 	} `yaml:"timeouts"`
+	ErrorPatterns []string           `yaml:"error_patterns"`
+	Completeness  []CompletenessRule `yaml:"completeness"`
 }
 
 // LoadProfile reads and validates a profile. Unknown fields are rejected, so a
@@ -94,6 +106,19 @@ func (p *Profile) Validate() error {
 	}
 	if p.Timeouts.ConnectSeconds <= 0 || p.Timeouts.PromptSeconds <= 0 || p.Timeouts.CommandSeconds <= 0 {
 		return errors.New("all timeouts must be positive")
+	}
+	for i, e := range p.ErrorPatterns {
+		if strings.TrimSpace(e) == "" {
+			return fmt.Errorf("error_patterns entry %d is empty", i+1)
+		}
+	}
+	for i, r := range p.Completeness {
+		if r.CommandPrefix == "" {
+			return fmt.Errorf("completeness rule %d: command_prefix is required", i+1)
+		}
+		if r.Contains == "" && r.LastLine == "" {
+			return fmt.Errorf("completeness rule %d: needs contains or last_line", i+1)
+		}
 	}
 	return nil
 }
