@@ -6,6 +6,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Credentials loader: one login and optional enable secret per brand, read from a file outside the repository. Unknown fields and missing values are rejected, the file must not be readable by group or others on Linux, and secrets never appear in printed values or error messages.
+
 ## [0.2.0] - 2026-11-18
 
 Pre-release. Commands run in an interactive shell driven by brand profiles.
