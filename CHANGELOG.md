@@ -6,6 +6,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Failure classes for connection and command errors, with a rule for which classes may be retried. Authentication, host key, and enable failures are never retried.
+- Brand profiles can define error patterns and completeness rules. Command output is checked against them, and results never include the output text.
+- The host key mismatch error is a named error that other code can recognize.
+
 ## [0.3.0] - 2026-12-28
 
 Pre-release. Credentials, devices, and tasks are loaded from files and validated.
