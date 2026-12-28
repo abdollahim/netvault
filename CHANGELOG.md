@@ -9,6 +9,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ### Added
 - Credentials loader: one login and optional enable secret per brand, read from a file outside the repository. Unknown fields and missing values are rejected, the file must not be readable by group or others on Linux, and secrets never appear in printed values or error messages.
 - Spike reads the login and enable secret from the credentials file instead of prompting for them.
+- Device and task types with strict validation: filename-safe names, valid addresses, unique names and addresses, known statuses, and single-line commands without control characters.
+- Loaders for the device and task files that reject unknown fields and name the offending device or task.
 
 ## [0.2.0] - 2026-11-18
 
