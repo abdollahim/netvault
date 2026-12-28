@@ -8,6 +8,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 - Credentials loader: one login and optional enable secret per brand, read from a file outside the repository. Unknown fields and missing values are rejected, the file must not be readable by group or others on Linux, and secrets never appear in printed values or error messages.
+- Spike reads the login and enable secret from the credentials file instead of prompting for them.
 
 ## [0.2.0] - 2026-11-18
 

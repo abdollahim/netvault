@@ -9,40 +9,47 @@ import (
 	"strings"
 	"time"
 
+	"golang.org/x/crypto/ssh"
+
+	"netvault/internal/credentials"
 	"netvault/internal/profile"
 	"netvault/internal/transport"
-	"golang.org/x/crypto/ssh"
-	"golang.org/x/term"
 )
 
 func main() {
 	addr := flag.String("addr", "", "device address host:port (required)")
-	user := flag.String("user", "", "read-only account name (required)")
 	cmd := flag.String("cmd", "show running-config", "command to run")
 	pin := flag.String("pin", "", "host key pin file, kept outside the repo (required)")
 	profPath := flag.String("profile", "profiles/cisco-ios.yaml", "brand profile file")
+	credsPath := flag.String("creds", "config/credentials.yaml", "credentials file")
 	flag.Parse()
 
-	if *addr == "" || *user == "" || *pin == "" {
-		fail("-addr, -user, and -pin are required")
+	if *addr == "" || *pin == "" {
+		fail("-addr and -pin are required")
 	}
 
 	prof, err := profile.LoadProfile(*profPath)
 	if err != nil {
 		fail(err.Error())
 	}
-
-	pw := readSecret("password for " + *user + ": ")
+	store, err := credentials.Load(*credsPath)
+	if err != nil {
+		fail(err.Error())
+	}
+	cred, err := store.Get(prof.Name)
+	if err != nil {
+		fail(err.Error())
+	}
 
 	client, err := transport.Dial(*addr,
-		transport.ClientConfigFromProfile(prof, *user, string(pw), transport.PinnedHostKey(*pin)))
+		transport.ClientConfigFromProfile(prof, cred.Username, cred.Password, transport.PinnedHostKey(*pin)))
 	if err != nil {
 		fail(err.Error())
 	}
 	defer client.Close()
 
 	start := time.Now()
-	out, err := runInShell(client, prof, *cmd)
+	out, err := runInShell(client, prof, cred, *cmd)
 	if err != nil {
 		fail(err.Error())
 	}
@@ -57,9 +64,9 @@ func main() {
 }
 
 // runInShell logs in to the interactive shell, raises privilege when the
-// profile's privileged prompt is required, runs the setup commands, and runs
-// the command.
-func runInShell(client *ssh.Client, prof *profile.Profile, cmd string) (string, error) {
+// login lands at the user-exec prompt, runs the profile's setup commands,
+// and runs the command.
+func runInShell(client *ssh.Client, prof *profile.Profile, cred credentials.Credential, cmd string) (string, error) {
 	sh, err := transport.OpenShell(client, prof)
 	if err != nil {
 		return "", err
@@ -71,8 +78,10 @@ func runInShell(client *ssh.Client, prof *profile.Profile, cmd string) (string, 
 		return "", fmt.Errorf("login prompt: %w", err)
 	}
 	if strings.HasSuffix(prompt, ">") {
-		secret := readSecret("enable secret: ")
-		if err := sh.Enable(string(secret), prof.PromptTimeout()); err != nil {
+		if cred.EnablePassword == "" {
+			return "", fmt.Errorf("device needs enable mode but brand %q has no enable_password", prof.Name)
+		}
+		if err := sh.Enable(cred.EnablePassword, prof.PromptTimeout()); err != nil {
 			return "", err
 		}
 	}
@@ -82,16 +91,6 @@ func runInShell(client *ssh.Client, prof *profile.Profile, cmd string) (string, 
 		}
 	}
 	return sh.Run(cmd, prof.CommandTimeout())
-}
-
-func readSecret(prompt string) []byte {
-	fmt.Fprint(os.Stderr, prompt)
-	b, err := term.ReadPassword(int(os.Stdin.Fd()))
-	fmt.Fprintln(os.Stderr)
-	if err != nil {
-		fail(err.Error())
-	}
-	return b
 }
 
 func fail(msg string) {
