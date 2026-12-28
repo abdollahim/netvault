@@ -6,6 +6,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-28
+
+Pre-release. Credentials, devices, and tasks are loaded from files and validated.
+
+### Added
+- Credentials loader: one login and optional enable secret per brand, read from a file outside the repository. Unknown fields and missing values are rejected, the file must not be readable by group or others on Linux, and secrets never appear in printed values or error messages.
+- Spike reads the login and enable secret from the credentials file instead of prompting for them.
+- Device and task types with strict validation: filename-safe names, valid addresses, unique names and addresses, known statuses, and single-line commands without control characters.
+- Loaders for the device and task files that reject unknown fields and name the offending device or task.
+
 ## [0.2.0] - 2026-11-18
 
 Pre-release. Commands run in an interactive shell driven by brand profiles.
@@ -41,6 +51,5 @@ Pre-release. The first real connection to a network device works.
 ### Known issues
 - Large running-configuration output is truncated over exec commands. Fixed in the next release.
 
-[Unreleased]: https://github.com/abdollahim/netvault/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/abdollahim/netvault/releases/tag/v0.1.0
-[0.0.1]: https://github.com/abdollahim/netvault/releases/tag/v0.0.1
+[Unreleased]: https://github.com/abdollahim/netvault/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/abdollahim/netvault/releases/tag/v0.3.0
