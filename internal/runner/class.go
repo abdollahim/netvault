@@ -60,6 +60,8 @@ func Classify(err error) FailureClass {
 	}
 	msg := err.Error()
 	switch {
+	case strings.Contains(msg, "host key changed"):
+		return ClassHostKey
 	case strings.Contains(msg, "unable to authenticate"):
 		return ClassAuth
 	case strings.Contains(msg, "no common algorithm"):
