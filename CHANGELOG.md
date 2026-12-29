@@ -6,6 +6,21 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
+Pre-release. A task runs on a device, and every outcome is classified.
+
+### Added
+- Failure classes for connection and command errors, with a rule for which classes may be retried. Authentication, host key, and enable failures are never retried.
+- Brand profiles can define error patterns and completeness rules. Command output is checked against them, and results never include the output text.
+- The host key mismatch error is a named error that other code can recognize.
+- Runner: runs a task on a device with the brand profile and credentials, checks each command's output, and returns a result with a failure class per command. Output is kept only for commands that passed every check, and printing a result never shows output text.
+- In-process fake device for tests, shared by the runner tests.
+- Spike runs tasks through the config files and the runner, and prints a summary without output.
+
+### Measured
+- Backup task on a production switch through the runner: complete, about 16 seconds.
+
 ## [0.3.0] - 2026-12-28
 
 Pre-release. Credentials, devices, and tasks are loaded from files and validated.
@@ -51,5 +66,5 @@ Pre-release. The first real connection to a network device works.
 ### Known issues
 - Large running-configuration output is truncated over exec commands. Fixed in the next release.
 
-[Unreleased]: https://github.com/abdollahim/netvault/compare/v0.3.0...HEAD
-[0.3.0]: https://github.com/abdollahim/netvault/releases/tag/v0.3.0
+[Unreleased]: https://github.com/abdollahim/netvault/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/abdollahim/netvault/releases/tag/v0.4.0

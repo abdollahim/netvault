@@ -3,6 +3,7 @@ package transport
 import (
 	"crypto/ed25519"
 	"crypto/rand"
+	"errors"
 	"path/filepath"
 	"testing"
 
@@ -21,8 +22,9 @@ func TestPinnedHostKeyRefusesChangedKey(t *testing.T) {
 	if err := cb("device", nil, first); err != nil {
 		t.Fatalf("same key: %v", err)
 	}
-	if err := cb("device", nil, second); err == nil {
-		t.Fatal("changed key accepted")
+	err := cb("device", nil, second)
+	if !errors.Is(err, ErrHostKeyChanged) {
+		t.Fatalf("changed key: got %v, want ErrHostKeyChanged", err)
 	}
 }
 
