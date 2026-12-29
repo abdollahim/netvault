@@ -4,7 +4,7 @@ Scheduled SSH collection and change tracking for network devices.
 
 > **Status: in development.** A single task can run on a single device and
 > every outcome is classified. Storage, scheduling, retries, git history, the
-> service, and the CLI are not built yet. See [docs/ROADMAP.md](docs/ROADMAP.md)
+> service, and the CLI are not built yet. See [ROADMAP.md](ROADMAP.md)
 > and [CHANGELOG.md](CHANGELOG.md).
 
 ## What it will do
