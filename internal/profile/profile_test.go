@@ -102,3 +102,28 @@ func TestCompletenessRuleNeedsPrefixAndCheck(t *testing.T) {
 		}
 	}
 }
+
+func TestLoadDir(t *testing.T) {
+	m, err := LoadDir("../../profiles")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m["cisco-ios"] == nil {
+		t.Fatal("committed cisco-ios profile not loaded")
+	}
+}
+
+func TestLoadDirRejectsEmptyAndDuplicateNames(t *testing.T) {
+	if _, err := LoadDir(t.TempDir()); err == nil {
+		t.Error("a folder with no profiles was accepted")
+	}
+	dup := t.TempDir()
+	for _, n := range []string{"a.yaml", "b.yaml"} {
+		if err := os.WriteFile(filepath.Join(dup, n), []byte(validProfile), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := LoadDir(dup); err == nil || !strings.Contains(err.Error(), "test") {
+		t.Fatalf("duplicate profile names not reported: %v", err)
+	}
+}
