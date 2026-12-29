@@ -6,18 +6,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-29
+
+Pre-release. Collected output is stored and every run is recorded.
+
 ### Added
-- Main configuration loader: strict validation, relative paths resolved against the config file's folder, logging defaults, and a search order for the file (`--config`, `NETVAULT_CONFIG`, `config/config.yaml`, `/etc/netvault/config.yaml`).
-- Data directory layout with a marker file. `netvault init` prepares it, and the check refuses a directory without the marker, which catches an unmounted volume. A freshly formatted volume holding only `lost+found` is accepted, and a folder with other files is refused.
-- `netvault` command with `init` and `version`.
-- Archive writer: stores each command output under `archive/<task>/<device>/YYYY/MM/DD/`, written to a temporary file in the data root and published without ever replacing an existing file. Name collisions get a numeric suffix, and path-unsafe names are rejected.
-- Run records: one JSON file per run listing each device's state and attempts and every stored file with its size and SHA-256. Records are saved atomically and loaded strictly. Stored files can be verified against their record.
-- `netvault collect --device NAME --task NAME`: runs one task on one device, stores every output that passed its checks, verifies each stored file against its checksum, and saves a run record. The record is written as `in_progress` before connecting, so a crash leaves a trace. A device that fails is recorded as unfinished with its failure class, and its summary never contains output text.
-- Every device must have a profile and a credential for its brand, checked when the files are loaded.
-- Profile folder loading, shared by the commands.
+(move the Added entries here: config loader, data layout and marker, init and version commands, archive writer, run records, collect, profile folder loading)
 
 ### Changed
-- Example configuration shows the production layout and log rotation settings. The examples test allows netvault's own install paths and still rejects other system paths and private addresses.
+(move the Changed entry here)
 
 ### Removed
 - The throwaway spike command, replaced by `netvault collect`.
@@ -82,5 +79,5 @@ Pre-release. The first real connection to a network device works.
 ### Known issues
 - Large running-configuration output is truncated over exec commands. Fixed in the next release.
 
-[Unreleased]: https://github.com/abdollahim/netvault/compare/v0.4.0...HEAD
-[0.4.0]: https://github.com/abdollahim/netvault/releases/tag/v0.4.0
+[Unreleased]: https://github.com/abdollahim/netvault/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/abdollahim/netvault/releases/tag/v0.5.0
