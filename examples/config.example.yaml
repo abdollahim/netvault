@@ -1,29 +1,37 @@
-# Copy to config/config.yaml and edit. Placeholder values only.
-
-files:
-  devices: ./config/devices.yaml
-  tasks: ./config/tasks.yaml
-  credentials: ./config/credentials.yaml
-  profiles: ./profiles
+# netvault configuration. Placeholder values only.
+#
+# Production: copy to /etc/netvault/config.yaml and keep the other files in
+# the same folder. Development: copy to config/config.yaml and use the
+# relative values shown in the comments. Relative paths are resolved against
+# the folder that contains this file.
 
 paths:
-  data_root: ./data
-  log_dir: ./logs
-  runtime_dir: ./run
-  tmp_dir: ./tmp
+  # Everything the app writes except logs: archive, run records, git
+  # repositories, host key pins. Any directory works, on a local disk or a
+  # mounted volume. Run "netvault init" once to prepare it.
+  data_root: /var/lib/netvault # development: ../data
+  log_dir: /var/log/netvault # development: ../logs
+
+files:
+  devices: /etc/netvault/devices.yaml # development: devices.yaml
+  tasks: /etc/netvault/tasks.yaml # development: tasks.yaml
+  credentials: /etc/netvault/credentials.yaml # development: credentials.yaml
+  profiles: /opt/netvault/profiles # development: ../profiles
 
 logging:
-  level: info
-  rotate:
+  level: info # debug, info, warn, or error
+  rotate: # used to generate the logrotate file for log_dir
     max_size_mb: 100
     max_age_days: 180
     max_files: 50
     compress: true
 
-schedules:
-  - name: cisco-weekly
-    target: brand=cisco-ios
-    day: sunday
-    time: "02:30" # system timezone
-    window_hours: 10
-    tasks: [backup-config, inventory]
+# Schedules arrive in 0.6.0. Planned format:
+#
+# schedules:
+#   - name: cisco-weekly
+#     target: brand=cisco-ios
+#     day: sunday
+#     time: "02:30"        # system timezone
+#     window_hours: 10
+#     tasks: [backup-config]

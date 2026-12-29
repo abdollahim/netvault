@@ -6,6 +6,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-29
+
+Pre-release. Collected output is stored and every run is recorded.
+
+### Added
+(move the Added entries here: config loader, data layout and marker, init and version commands, archive writer, run records, collect, profile folder loading)
+
+### Changed
+(move the Changed entry here)
+
+### Removed
+- The throwaway spike command, replaced by `netvault collect`.
+
 ## [0.4.0] - 2026-12-29
 
 Pre-release. A task runs on a device, and every outcome is classified.
@@ -66,5 +79,5 @@ Pre-release. The first real connection to a network device works.
 ### Known issues
 - Large running-configuration output is truncated over exec commands. Fixed in the next release.
 
-[Unreleased]: https://github.com/abdollahim/netvault/compare/v0.4.0...HEAD
-[0.4.0]: https://github.com/abdollahim/netvault/releases/tag/v0.4.0
+[Unreleased]: https://github.com/abdollahim/netvault/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/abdollahim/netvault/releases/tag/v0.5.0
