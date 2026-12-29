@@ -8,6 +8,7 @@ import (
 	"os"
 
 	"netvault/internal/config"
+	"netvault/internal/service"
 	"netvault/internal/store"
 )
 
@@ -17,11 +18,14 @@ var version = "0.0.0-dev"
 const usage = `netvault: scheduled SSH collection and change tracking for network devices
 
 Usage:
-  netvault [--config FILE] <command>
+  netvault [--config FILE] <command> [options]
 
 Commands:
   init      prepare the data directory and the log directory
+  collect   run one task on one device and store the output
   version   print the version
+
+Run "netvault collect --help" for the options of a command.
 
 The config file is found from --config, then the NETVAULT_CONFIG variable,
 then config/config.yaml, then /etc/netvault/config.yaml.
@@ -56,6 +60,8 @@ func run(args []string) int {
 		return 0
 	case "init":
 		return cmdInit(*cfgFlag)
+	case "collect":
+		return cmdCollect(*cfgFlag, rest[1:])
 	default:
 		fmt.Fprintf(os.Stderr, "netvault: unknown command %q\n", rest[0])
 		fs.Usage()
@@ -63,12 +69,16 @@ func run(args []string) int {
 	}
 }
 
-func cmdInit(cfgFlag string) int {
+func loadConfig(cfgFlag string) (*config.Config, error) {
 	path, err := config.Find(cfgFlag)
 	if err != nil {
-		return fail(err)
+		return nil, err
 	}
-	cfg, err := config.Load(path)
+	return config.Load(path)
+}
+
+func cmdInit(cfgFlag string) int {
+	cfg, err := loadConfig(cfgFlag)
 	if err != nil {
 		return fail(err)
 	}
@@ -80,6 +90,42 @@ func cmdInit(cfgFlag string) int {
 	}
 	fmt.Println("data directory ready:", cfg.DataRoot)
 	fmt.Println("log directory ready: ", cfg.LogDir)
+	return 0
+}
+
+func cmdCollect(cfgFlag string, args []string) int {
+	fs := flag.NewFlagSet("collect", flag.ContinueOnError)
+	fs.SetOutput(os.Stderr)
+	device := fs.String("device", "", "device name (required)")
+	task := fs.String("task", "", "task name (required)")
+	if err := fs.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return 0
+		}
+		return 2
+	}
+	if *device == "" || *task == "" {
+		fmt.Fprintln(os.Stderr, "netvault collect: --device and --task are required")
+		return 2
+	}
+	cfg, err := loadConfig(cfgFlag)
+	if err != nil {
+		return fail(err)
+	}
+	env, err := service.LoadEnv(cfg)
+	if err != nil {
+		return fail(err)
+	}
+	out, err := (&service.Collector{Env: env}).Collect(*device, *task)
+	if out != nil {
+		fmt.Print(out.Summary())
+	}
+	if err != nil {
+		return fail(err)
+	}
+	if out.State != store.StateSucceeded {
+		return 1
+	}
 	return 0
 }
 

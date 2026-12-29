@@ -31,3 +31,12 @@ func TestInitCreatesMarkerAndUnknownCommandFails(t *testing.T) {
 		t.Fatalf("version returned %d", code)
 	}
 }
+
+func TestCollectNeedsDeviceAndTask(t *testing.T) {
+	if code := run([]string{"collect"}); code != 2 {
+		t.Fatalf("collect without options returned %d, want 2", code)
+	}
+	if code := run([]string{"collect", "--device", "x"}); code != 2 {
+		t.Fatalf("collect without a task returned %d, want 2", code)
+	}
+}
