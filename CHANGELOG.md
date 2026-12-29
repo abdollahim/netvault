@@ -12,9 +12,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `netvault` command with `init` and `version`.
 - Archive writer: stores each command output under `archive/<task>/<device>/YYYY/MM/DD/`, written to a temporary file in the data root and published without ever replacing an existing file. Name collisions get a numeric suffix, and path-unsafe names are rejected.
 - Run records: one JSON file per run listing each device's state and attempts and every stored file with its size and SHA-256. Records are saved atomically and loaded strictly. Stored files can be verified against their record.
+- `netvault collect --device NAME --task NAME`: runs one task on one device, stores every output that passed its checks, verifies each stored file against its checksum, and saves a run record. The record is written as `in_progress` before connecting, so a crash leaves a trace. A device that fails is recorded as unfinished with its failure class, and its summary never contains output text.
+- Every device must have a profile and a credential for its brand, checked when the files are loaded.
+- Profile folder loading, shared by the commands.
 
 ### Changed
 - Example configuration shows the production layout and log rotation settings. The examples test allows netvault's own install paths and still rejects other system paths and private addresses.
+
+### Removed
+- The throwaway spike command, replaced by `netvault collect`.
 
 ## [0.4.0] - 2026-12-29
 
