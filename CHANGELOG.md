@@ -6,6 +6,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Example configuration shows the production layout and log rotation settings. The examples test allows netvault's own install paths and still rejects other system paths and private addresses.
+
 ## [0.4.0] - 2026-12-29
 
 Pre-release. A task runs on a device, and every outcome is classified.
