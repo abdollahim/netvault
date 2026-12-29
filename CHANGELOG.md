@@ -10,6 +10,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Main configuration loader: strict validation, relative paths resolved against the config file's folder, logging defaults, and a search order for the file (`--config`, `NETVAULT_CONFIG`, `config/config.yaml`, `/etc/netvault/config.yaml`).
 - Data directory layout with a marker file. `netvault init` prepares it, and the check refuses a directory without the marker, which catches an unmounted volume. A freshly formatted volume holding only `lost+found` is accepted, and a folder with other files is refused.
 - `netvault` command with `init` and `version`.
+- Archive writer: stores each command output under `archive/<task>/<device>/YYYY/MM/DD/`, written to a temporary file in the data root and published without ever replacing an existing file. Name collisions get a numeric suffix, and path-unsafe names are rejected.
+- Run records: one JSON file per run listing each device's state and attempts and every stored file with its size and SHA-256. Records are saved atomically and loaded strictly. Stored files can be verified against their record.
 
 ### Changed
 - Example configuration shows the production layout and log rotation settings. The examples test allows netvault's own install paths and still rejects other system paths and private addresses.
